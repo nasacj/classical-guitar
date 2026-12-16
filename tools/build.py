@@ -24,6 +24,7 @@ SITE = "古典吉他笔记"
 NAV = [
     ("开始", [("index", "首页"), ("log", "学习记录")]),
     ("乐理", [("keys-basics", "调号基础"), ("keys/", "调号指板（互动工具）")]),
+    ("尤克里里", [("ukulele-keys/", "尤克里里调号指板")]),
 ]
 
 TEMPLATE = """<!doctype html>
