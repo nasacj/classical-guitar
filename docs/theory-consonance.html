@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>协和与不协和 · 古典吉他笔记</title>
+<meta name="description" content="两个音的频率比越简单，泛音重合得越多、互相打架的拍越少，听起来就越协和。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Music&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7d54d58c">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">古典吉他笔记</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="目录">
+<details open><summary>目录</summary>
+<h2>开始</h2><ul><li><a href="index.html">首页</a></li><li><a href="log.html">学习记录</a></li></ul>
+<h2>乐理</h2><ul><li><a href="theory.html">乐理基础：从零开始</a><ul><li><a href="theory-pitch.html">1 声音和音高</a></li><li><a href="theory-keyboard.html">2 键盘上的 12 个音</a></li><li><a href="theory-staff.html">3 五线谱</a></li><li><a href="theory-intervals.html">4 音程</a></li><li><a href="theory-consonance.html" aria-current="page">5 协和与不协和</a></li><li><a href="theory-temperament.html">6 十二平均律</a></li><li><a href="theory-scales.html">7 大调与小调</a></li></ul></li><li><a href="keys-basics.html">调号基础</a></li><li><a href="keys/">调号指板（互动工具）</a></li></ul>
+<h2>尤克里里</h2><ul><li><a href="ukulele-keys/">尤克里里调号指板</a></li></ul>
+</details>
+</nav>
+<script>if(matchMedia("(max-width:860px)").matches)document.querySelector(".side details").open=false</script>
+<main>
+<article>
+<h1>协和与不协和</h1>
+<p class="lead">两个音一起响，有的融成一片（八度、五度），有的互相摩擦（二度、七度）。前者叫<b>协和</b>，后者叫<b>不协和</b>。这背后有物理原因。</p>
+
+<h2>线索一：频率比越简单越协和</h2>
+<p>两千多年前毕达哥拉斯就发现：两根弦长度比是简单整数比时，一起响很好听。换成频率也一样：</p>
+<ul>
+ <li>八度 2:1：高音振动 2 次，低音振动 1 次，步调每一下都对得上。</li>
+ <li>纯五度 3:2：每 2 次对上 3 次，也很快就重新对齐。</li>
+ <li>大三度 5:4、小三度 6:5：比例复杂一点，协和程度也低一点。</li>
+ <li>小二度 16:15、大七度 15:8：要很久才对齐一次，听起来最刺耳。</li>
+</ul>
+
+<h2>线索二：拍</h2>
+<p>两个频率很接近的音一起响，会产生音量有规律的忽大忽小，叫<b>拍</b>。拍慢的时候像颤音；拍快到每秒二三十次，耳朵就感觉到粗糙、刺耳。调吉他时听两根弦「嗡嗡」的起伏，就是拍。</p>
+<div class="w" data-w="beats"></div>
+
+<h2>线索三：泛音</h2>
+<p>乐器弹一个音，其实同时发出一串频率：基本频率 f，加上 2f、3f、4f…… 这些叫<b>泛音</b>。它们决定了钢琴和吉他为什么音色不同。</p>
+<p>两个音一起响时，各自的泛音会碰在一起：</p>
+<ul>
+ <li>如果泛音<b>正好重合</b>，就互相加强，听起来融洽；</li>
+ <li>如果泛音<b>离得很近却不重合</b>，就会产生快速的拍，听起来粗糙。</li>
+</ul>
+<p>下面选一种音程，看两个音的前十个泛音：绿线是重合，红色折线是「打架」。</p>
+<div class="w" data-w="harmonics"></div>
+<p>纯八度和纯五度重合多、打架少；小二度、大七度几乎没有重合，却到处是打架，这正好对应我们的听感。这就是今天对协和与不协和最主流的解释（亥姆霍兹首先提出，后人用实验补充）。</p>
+
+<h2>音乐里的分类</h2>
+<div class="scroll"><table class="wrap">
+<thead><tr><th>类别</th><th>音程</th></tr></thead>
+<tbody>
+<tr><td><span class="chip c0">完全协和</span></td><td>纯一度、纯八度、纯五度（纯四度在多数场合也算，但在古典和声里放在最低音上方时按不协和处理）</td></tr>
+<tr><td><span class="chip c1">不完全协和</span></td><td>大三度、小三度、大六度、小六度</td></tr>
+<tr><td><span class="chip c2">不协和</span></td><td>大二度、小二度、大七度、小七度、增四度</td></tr>
+</tbody></table></div>
+
+<h2>不协和不是「错」</h2>
+<p>不协和音程带来紧张感，紧张之后回到协和，音乐才有「走向」和「解决」。大七度想往上走到八度，增四度想往外或往里走到六度或三度，这种拉力是旋律和和声的动力。</p>
+<script src="assets/theory.js"></script>
+</article>
+<nav class="pager"><a class="prev" href="theory-intervals.html"><small>上一篇</small>4 音程</a><a class="next" href="theory-temperament.html"><small>下一篇</small>6 十二平均律</a></nav>
+<footer>古典吉他笔记 · 一边学一边写的古典吉他学习笔记。</footer>
+</main>
+</div>
+</body>
+</html>

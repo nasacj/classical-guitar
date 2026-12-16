@@ -35,3 +35,8 @@ python3 tools/build.py
 [Ukulele](https://freesound.org/people/Sadiquecat/packs/40584/) 采样包（NT5 话筒那一组，每根弦 0–17 品），
 授权为 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)。文件按「弦名+品位」命名，如 `G0.mp3`。
 其中 15–17 品的几个录音实测偏高 40–60 音分，页面播放时做了校正，文件本身未改动。
+
+`src/assets/piano/` 里的钢琴采样来自 Alexander Holm 的
+[Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander)（雅马哈 C5 三角钢琴），
+取自 Tone.js 托管的 mp3 版本（https://tonejs.github.io/audio/salamander/），
+授权为 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。乐理基础各章的键盘和五线谱用它发声。

@@ -20,10 +20,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, "src"), os.path.join(ROOT, "docs")
 SITE = "古典吉他笔记"
 
-# (section, [(page, label)]); a page ending in "/" is a standalone tool folder.
+# (section, [(page, label) or (page, label, [children])]); a page ending in "/" is a
+# standalone tool folder. Children show as a sub-tree under their parent in the sidebar.
 NAV = [
     ("开始", [("index", "首页"), ("log", "学习记录")]),
-    ("乐理", [("keys-basics", "调号基础"), ("keys/", "调号指板（互动工具）")]),
+    ("乐理", [
+        ("theory", "乐理基础：从零开始", [
+            ("theory-pitch", "1 声音和音高"),
+            ("theory-keyboard", "2 键盘上的 12 个音"),
+            ("theory-staff", "3 五线谱"),
+            ("theory-intervals", "4 音程"),
+            ("theory-consonance", "5 协和与不协和"),
+            ("theory-temperament", "6 十二平均律"),
+            ("theory-scales", "7 大调与小调"),
+        ]),
+        ("keys-basics", "调号基础"),
+        ("keys/", "调号指板（互动工具）"),
+    ]),
     ("尤克里里", [("ukulele-keys/", "尤克里里调号指板")]),
 ]
 
@@ -73,15 +86,33 @@ def read(name):
     return m.group(1), m.group(2), text[m.end():]
 
 
+def href(page):
+    return page if page.endswith("/") else page + ".html"
+
+
+def flat(items):
+    """Every (page, label) in reading order, children right after their parent."""
+    for item in items:
+        yield item[0], item[1]
+        if len(item) > 2:
+            yield from flat(item[2])
+
+
+def nav_list(items, current):
+    out = ["<ul>"]
+    for item in items:
+        page, label = item[0], item[1]
+        here = ' aria-current="page"' if page == current else ""
+        out.append(f'<li><a href="{href(page)}"{here}>{html.escape(label)}</a>')
+        if len(item) > 2:
+            out.append(nav_list(item[2], current))
+        out.append("</li>")
+    out.append("</ul>")
+    return "".join(out)
+
+
 def nav_html(current):
-    out = []
-    for section, items in NAV:
-        out.append(f"<h2>{html.escape(section)}</h2><ul>")
-        for page, label in items:
-            here = ' aria-current="page"' if page == current else ""
-            out.append(f'<li><a href="{page if page.endswith('/') else page + '.html'}"{here}>{html.escape(label)}</a></li>')
-        out.append("</ul>")
-    return "\n".join(out)
+    return "\n".join(f"<h2>{html.escape(section)}</h2>" + nav_list(items, current) for section, items in NAV)
 
 
 def main():
@@ -89,13 +120,13 @@ def main():
         shutil.rmtree(OUT)
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(OUT, "assets"))
     for _, items in NAV:
-        for page, _ in items:
+        for page, _ in flat(items):
             if page.endswith("/"):
                 shutil.copytree(os.path.join(SRC, page), os.path.join(OUT, page))
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     version = hashlib.sha1(open(os.path.join(OUT, "assets", "style.css"), "rb").read()).hexdigest()[:8]
 
-    order = [(page, label) for _, items in NAV for page, label in items]
+    order = [pl for _, items in NAV for pl in flat(items)]
     for i, (page, label) in enumerate(order):
         if page.endswith("/"):
             if not os.path.exists(os.path.join(OUT, page, "index.html")):
@@ -105,8 +136,8 @@ def main():
         prev = order[i - 1] if i > 0 else None
         nxt = order[i + 1] if i + 1 < len(order) else None
         pager = '<nav class="pager">'
-        pager += f'<a class="prev" href="{prev[0] if prev[0].endswith('/') else prev[0] + '.html'}"><small>上一篇</small>{html.escape(prev[1])}</a>' if prev else "<span></span>"
-        pager += f'<a class="next" href="{nxt[0] if nxt[0].endswith('/') else nxt[0] + '.html'}"><small>下一篇</small>{html.escape(nxt[1])}</a>' if nxt else "<span></span>"
+        pager += f'<a class="prev" href="{href(prev[0])}"><small>上一篇</small>{html.escape(prev[1])}</a>' if prev else "<span></span>"
+        pager += f'<a class="next" href="{href(nxt[0])}"><small>下一篇</small>{html.escape(nxt[1])}</a>' if nxt else "<span></span>"
         pager += "</nav>"
         page_html = TEMPLATE.format(title=html.escape(title), summary=html.escape(summary), site=SITE,
                                     version=version, nav=nav_html(page), body=body.strip(), pager=pager)

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大调与小调 · 古典吉他笔记</title>
+<meta name="description" content="音阶是按顺序排的一组音；大调按「全全半全全全半」排列，小调按「全半全全半全全」排列，主音到第三个音是大三度还是小三度决定明暗。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Music&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7d54d58c">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">古典吉他笔记</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="目录">
+<details open><summary>目录</summary>
+<h2>开始</h2><ul><li><a href="index.html">首页</a></li><li><a href="log.html">学习记录</a></li></ul>
+<h2>乐理</h2><ul><li><a href="theory.html">乐理基础：从零开始</a><ul><li><a href="theory-pitch.html">1 声音和音高</a></li><li><a href="theory-keyboard.html">2 键盘上的 12 个音</a></li><li><a href="theory-staff.html">3 五线谱</a></li><li><a href="theory-intervals.html">4 音程</a></li><li><a href="theory-consonance.html">5 协和与不协和</a></li><li><a href="theory-temperament.html">6 十二平均律</a></li><li><a href="theory-scales.html" aria-current="page">7 大调与小调</a></li></ul></li><li><a href="keys-basics.html">调号基础</a></li><li><a href="keys/">调号指板（互动工具）</a></li></ul>
+<h2>尤克里里</h2><ul><li><a href="ukulele-keys/">尤克里里调号指板</a></li></ul>
+</details>
+</nav>
+<script>if(matchMedia("(max-width:860px)").matches)document.querySelector(".side details").open=false</script>
+<main>
+<article>
+<h1>大调与小调</h1>
+<p class="lead">从 12 个音里挑出 7 个，按高低排好，就是<b>音阶</b>。挑法不同，音乐的气质就不同。西方音乐最常用的两种是<b>大调</b>和<b>小调</b>。</p>
+
+<h2>大调：全全半全全全半</h2>
+<p>从 C 开始只弹白键：C D E F G A B C。用上一章的话说，相邻两个音之间的距离依次是：</p>
+<p><b>全 全 半 全 全 全 半</b></p>
+<p>（E→F、B→C 之间没有黑键，所以是半音。）这个排列方式就是<b>大调音阶</b>。第一个音 C 叫<b>主音</b>，这条音阶叫 C 大调。</p>
+<p>从别的音开始也按同样的排列走，就得到别的大调。比如从 G 开始，走到第 7 个音时必须用 F♯ 才能满足「全全半全全全半」，所以 G 大调有一个升号：调号就是这么来的。</p>
+
+<h2>小调：全半全全半全全</h2>
+<p>从 A 开始只弹白键：A B C D E F G A，距离依次是：</p>
+<p><b>全 半 全 全 半 全 全</b></p>
+<p>这就是<b>自然小调</b>。A 小调和 C 大调用的是同一组音，只是从不同的音开始、以不同的音为中心，它们叫<b>关系大小调</b>。</p>
+
+<h2>明亮和暗淡从哪来</h2>
+<p>最关键的区别在主音到第三个音：</p>
+<ul>
+ <li>大调：C→E，<b>大三度</b>（4 个半音），听起来明亮；</li>
+ <li>小调：A→C，<b>小三度</b>（3 个半音），听起来暗淡、柔和。</li>
+</ul>
+<p>把主音、第三个音、第五个音叠在一起，就是这个调的<b>主和弦</b>：大调是大三和弦，小调是小三和弦。点下面的「大调、小调对比」，会先弹 C 大三和弦，再弹 C 小三和弦，只差一个音（E 和 E♭），气质完全不同。</p>
+<div class="w" data-w="scale"></div>
+
+<h2>小调的三种样子</h2>
+<ul>
+ <li><b>自然小调</b>：全半全全半全全，按调号原样弹。</li>
+ <li><b>和声小调</b>：把第 7 个音升高半音（A 小调里的 G 变成 G♯），让它离主音只差半音，产生强烈的「回家」感。第 6、7 音之间变成了一个全音加半音（蓝色）。</li>
+ <li><b>旋律小调</b>：上行时把第 6、7 个音都升高（F♯、G♯），旋律更顺；下行时通常按自然小调。</li>
+</ul>
+<p>所以在小调曲子里常常看到调号里没有的临时升号，这就是和声小调、旋律小调留下的痕迹。</p>
+
+<h2>下一步</h2>
+<p>知道了大调、小调怎么构成，就可以读<a href="keys-basics.html">调号基础</a>：每个调为什么需要那几个升号或降号，怎么从调号认出调；然后用<a href="keys/">调号指板</a>在吉他上找到它们。</p>
+<script src="assets/theory.js"></script>
+</article>
+<nav class="pager"><a class="prev" href="theory-temperament.html"><small>上一篇</small>6 十二平均律</a><a class="next" href="keys-basics.html"><small>下一篇</small>调号基础</a></nav>
+<footer>古典吉他笔记 · 一边学一边写的古典吉他学习笔记。</footer>
+</main>
+</div>
+</body>
+</html>

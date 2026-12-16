@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>键盘上的 12 个音 · 古典吉他笔记</title>
+<meta name="description" content="一个八度里有 12 个音：7 个白键有字母名，5 个黑键用升号或降号命名；相邻两个键是半音。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Music&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7d54d58c">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">古典吉他笔记</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="目录">
+<details open><summary>目录</summary>
+<h2>开始</h2><ul><li><a href="index.html">首页</a></li><li><a href="log.html">学习记录</a></li></ul>
+<h2>乐理</h2><ul><li><a href="theory.html">乐理基础：从零开始</a><ul><li><a href="theory-pitch.html">1 声音和音高</a></li><li><a href="theory-keyboard.html" aria-current="page">2 键盘上的 12 个音</a></li><li><a href="theory-staff.html">3 五线谱</a></li><li><a href="theory-intervals.html">4 音程</a></li><li><a href="theory-consonance.html">5 协和与不协和</a></li><li><a href="theory-temperament.html">6 十二平均律</a></li><li><a href="theory-scales.html">7 大调与小调</a></li></ul></li><li><a href="keys-basics.html">调号基础</a></li><li><a href="keys/">调号指板（互动工具）</a></li></ul>
+<h2>尤克里里</h2><ul><li><a href="ukulele-keys/">尤克里里调号指板</a></li></ul>
+</details>
+</nav>
+<script>if(matchMedia("(max-width:860px)").matches)document.querySelector(".side details").open=false</script>
+<main>
+<article>
+<h1>键盘上的 12 个音</h1>
+<p class="lead">钢琴键盘是理解乐理最直观的工具：音从左到右一个比一个高，规律每隔 12 个键重复一次。</p>
+
+<h2>白键：7 个字母</h2>
+<p>白键用 7 个字母命名：<b>C D E F G A B</b>，然后又回到 C。找 C 的办法：黑键是 2 个、3 个一组交替排的，<b>两个黑键那一组左边的白键就是 C</b>。</p>
+<p>字母后面的数字表示在第几个八度，比如 C4 是钢琴正中间的 C（中央 C），往上一个八度是 C5。</p>
+
+<h2>黑键：升号和降号</h2>
+<p>黑键没有自己的字母，借旁边白键的名字：</p>
+<ul>
+ <li><b>♯（升号）</b>：升高半音。C 右边的黑键可以叫 <b>C♯</b>（读作「升 C」）。</li>
+ <li><b>♭（降号）</b>：降低半音。同一个黑键也可以叫 <b>D♭</b>（「降 D」）。</li>
+</ul>
+<p>同一个键有两个名字，叫做<b>等音</b>。用哪个名字由所在的调决定，这在「调号基础」一章会讲。</p>
+
+<h2>半音和全音</h2>
+<p>键盘上紧挨着的两个键（不管黑白）相差一个<b>半音</b>，这是西方音乐里最小的音高单位。两个半音合起来是一个<b>全音</b>。</p>
+<p>注意 <b>E 和 F、B 和 C 之间没有黑键</b>，所以它们本身就只差一个半音；其他相邻白键之间隔着一个黑键，相差一个全音。</p>
+<div class="w" data-w="keys"></div>
+<p>试试：先点 C，再点 D（全音，2 个半音）；先点 E，再点 F（半音）；先点 C4，再点 C5（12 个半音，一个八度）。</p>
+
+<h2>为什么是 12 个</h2>
+<p>从 C 数到下一个 C 之前，一共 7 个白键加 5 个黑键，正好 12 个音。为什么分成 12 份而不是 10 份或 20 份，答案和「哪些音放在一起好听」有关，留到第 6 章「十二平均律」解释。</p>
+
+<h2>在吉他上</h2>
+<p>吉他的每一品就是一个半音：按在第 1 品比空弦高半音，第 12 品比空弦高 12 个半音，正好一个八度，所以第 12 品的音名和空弦一样。</p>
+<script src="assets/theory.js"></script>
+</article>
+<nav class="pager"><a class="prev" href="theory-pitch.html"><small>上一篇</small>1 声音和音高</a><a class="next" href="theory-staff.html"><small>下一篇</small>3 五线谱</a></nav>
+<footer>古典吉他笔记 · 一边学一边写的古典吉他学习笔记。</footer>
+</main>
+</div>
+</body>
+</html>

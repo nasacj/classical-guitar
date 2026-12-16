@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声音和音高 · 古典吉他笔记</title>
+<meta name="description" content="声音是空气的振动；振动越快音越高；频率翻一倍就是高八度。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Music&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=7d54d58c">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">古典吉他笔记</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="目录">
+<details open><summary>目录</summary>
+<h2>开始</h2><ul><li><a href="index.html">首页</a></li><li><a href="log.html">学习记录</a></li></ul>
+<h2>乐理</h2><ul><li><a href="theory.html">乐理基础：从零开始</a><ul><li><a href="theory-pitch.html" aria-current="page">1 声音和音高</a></li><li><a href="theory-keyboard.html">2 键盘上的 12 个音</a></li><li><a href="theory-staff.html">3 五线谱</a></li><li><a href="theory-intervals.html">4 音程</a></li><li><a href="theory-consonance.html">5 协和与不协和</a></li><li><a href="theory-temperament.html">6 十二平均律</a></li><li><a href="theory-scales.html">7 大调与小调</a></li></ul></li><li><a href="keys-basics.html">调号基础</a></li><li><a href="keys/">调号指板（互动工具）</a></li></ul>
+<h2>尤克里里</h2><ul><li><a href="ukulele-keys/">尤克里里调号指板</a></li></ul>
+</details>
+</nav>
+<script>if(matchMedia("(max-width:860px)").matches)document.querySelector(".side details").open=false</script>
+<main>
+<article>
+<h1>声音和音高</h1>
+<p class="lead">弹一下琴弦，弦来回振动，推动空气一疏一密地传到耳朵里，这就是声音。振动得越快，听起来越「高」。</p>
+
+<h2>音高就是每秒振动多少次</h2>
+<p>每秒振动的次数叫<b>频率</b>，单位是赫兹（Hz）。国际上约定，钢琴中间那个 A（写作 A4）每秒振动 440 次，也就是 440 Hz，乐队调音、吉他调音器都以它为准。</p>
+<p>下面的键盘点哪个键，就显示它的频率，以及 0.01 秒里空气振动的样子。点高一点的键，波形会变密。</p>
+<div class="w" data-w="pitch"></div>
+
+<h2>八度：频率翻一倍</h2>
+<p>点上面按钮里的四个 A：110、220、440、880 Hz。它们一个比一个高，但听起来是「同一个音」，只是高低不同。原因是每往上一个，频率正好<b>翻一倍</b>。频率差 2 倍的两个音叫做相差一个<b>八度</b>，它们听起来非常融洽，所以起同一个名字。</p>
+<div class="callout">记住这个数：<b>2 倍 = 一个八度</b>。后面讲十二平均律时，就是把这个「2 倍」平均分成 12 份。</div>
+
+<h2>古典吉他的音域</h2>
+<p>吉他最低的音是 6 弦空弦 E2，约 82 Hz；1 弦第 19 品是 B5，约 988 Hz。整个音域大约三个半八度。</p>
+<script src="assets/theory.js"></script>
+</article>
+<nav class="pager"><a class="prev" href="theory.html"><small>上一篇</small>乐理基础：从零开始</a><a class="next" href="theory-keyboard.html"><small>下一篇</small>2 键盘上的 12 个音</a></nav>
+<footer>古典吉他笔记 · 一边学一边写的古典吉他学习笔记。</footer>
+</main>
+</div>
+</body>
+</html>
