@@ -49,6 +49,10 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
 .notes span{font:700 16px/1 Manrope,system-ui,sans-serif;padding:8px 10px;border-radius:8px;background:var(--spruce);color:var(--spruce-ink)}
 .notes span.t{background:var(--red);color:#fff}
 .notes span.alt{box-shadow:inset 0 0 0 2px var(--red)}
+.notes button{font:700 16px/1 Manrope,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:0;background:var(--spruce);color:var(--spruce-ink)}
+.notes button.t{background:var(--red);color:#fff}
+.notes button.alt{box-shadow:inset 0 0 0 2px var(--red)}
+.notes button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .chords{display:flex;flex-wrap:wrap;gap:6px}
 .chords button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;padding:6px 10px;height:auto}
 .chords b{font:800 15px/1 Manrope,system-ui,sans-serif}
@@ -151,7 +155,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
   <div class="legend">
    <span><i style="background:var(--red)"></i>主音</span>
    <span><i style="background:var(--spruce)"></i>音阶内的其他音</span>
-   <span><i style="background:var(--spruce);outline:3px solid #fff;outline-offset:-1px"></i>选中和弦的音</span>
+   <span><i style="background:var(--spruce);outline:3px solid #fff;outline-offset:-1px"></i>选中的音或和弦音</span>
    <span><i style="background:#fff;box-shadow:0 0 0 2px #2c1911;width:18px;height:18px;text-align:center;font:800 13px/18px Manrope;font-style:normal;color:#2c1911">1</i>左手手指：1 食指 · 2 中指 · 3 无名指 · 4 小指</span>
    <span><i style="background:#2c1911;box-shadow:0 0 0 2px #fff;width:18px;height:18px;text-align:center;font:800 13px/18px Manrope;font-style:normal;color:#fff">0</i>空弦</span>
   </div>
@@ -178,7 +182,7 @@ const OPEN=[{n:1,pc:4,m:64},{n:2,pc:11,m:59},{n:3,pc:7,m:55},{n:4,pc:2,m:50},{n:
 const SW=[1.4,1.8,2.2,3,3.6,4.4],SC=['#e9e4da','#e9e4da','#e9e4da','#c9a56b','#c9a56b','#c9a56b'];
 const FRETS=19,MARK=[3,5,7,9,12,15,17,19];
 const ROM=['I','II','III','IV','V','VI','VII'];
-let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,hand:0};
+let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,note:null,hand:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gk')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gk',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -298,8 +302,9 @@ function drawBoard(){
    let dot='';
    if(q){
     const lab=S.lab==='name'?nm(q.l,q.a):String(q.d);
-    const inCh=ch?ch.pcs.includes(pc):false;
-    const cls=['dot',q.pc===t.pc?'t':'',ch&&!inCh?'dim':'',inCh?'ct':''].join(' ');
+    const inCh=ch?ch.pcs.includes(pc):(S.note!==null&&pc===S.note);
+    const dimIt=(ch||S.note!==null)&&!inCh;
+    const cls=['dot',q.pc===t.pc?'t':'',dimIt?'dim':'',inCh?'ct':''].join(' ');
     const fin=S.hand===0||out?null:(f===0?0:f-S.hand+1);
     const fg=fin===null?'':`<i class="fg${fin===0?' o':''}" aria-hidden="true">${fin}</i>`;
     dot=`<button class="${cls}" data-m="${o.m+f}" aria-label="${o.n} 弦 ${f} 品 ${nm(q.l,q.a)}${fin===null?'':(fin===0?'，空弦':'，'+fin+' 指')}">${lab}${fg}</button>`;
@@ -327,7 +332,7 @@ function render(){
  $('fsig').textContent=n===0?'没有升降号':`${Math.abs(n)} 个${n>0?'升':'降'}号：${sn.map(x=>nm(x.l,x.a)).join(' ')}`;
  const mt=majTonic(n),rel=S.minor?`${nm(mt.l,mt.a)} 大调（共用同一调号）`:`${lower({l:(mt.l+5)%7,a:(()=>{let a=(mt.pc+9)%12-LPC[(mt.l+5)%7];if(a>6)a-=12;if(a<-6)a+=12;return a})()})} 小调（共用同一调号）`;
  $('frel').textContent=rel;
- $('fscale').innerHTML=sc.map((q,i)=>`<span class="${i===0?'t':''}${(sa[q.l]||0)!==q.a?' alt':''}" title="${(sa[q.l]||0)!==q.a?'调号以外的临时记号':''}">${nm(q.l,q.a)}</span>`).join('')+(S.minor&&S.form!=='nat'?'<p class="sub" style="font-size:14px;width:100%">红框音要写临时升号，调号里没有。</p>':'');
+ $('fscale').innerHTML=sc.map((q,i)=>`<button type="button" data-pc="${q.pc}" aria-pressed="${S.note===q.pc}" class="${i===0?'t':''}${(sa[q.l]||0)!==q.a?' alt':''}" title="${(sa[q.l]||0)!==q.a?'调号以外的临时记号':''}">${nm(q.l,q.a)}</button>`).join('')+'<p class="sub" style="font-size:14px;width:100%">点音名，指板上只亮出这个音的全部位置；再点一次取消。</p>'+(S.minor&&S.form!=='nat'?'<p class="sub" style="font-size:14px;width:100%">红框音要写临时升号，调号里没有。</p>':'');
  $('fchords').innerHTML=chords().map((c,i)=>`<button type="button" data-c="${i}" class="${c.prim?'prim':''}" aria-pressed="${S.chord===i}"><b>${c.rom}</b><i>${c.name}</i></button>`).join('');
  $('fgtr').textContent=gtrNote();
  $('l-name').setAttribute('aria-pressed',S.lab==='name');$('l-deg').setAttribute('aria-pressed',S.lab==='deg');
@@ -336,14 +341,15 @@ function render(){
 }
 
 /* events */
-const pick=e=>{const p=e.target.closest('path');if(!p)return;S.pos=+p.dataset.i;S.minor=p.dataset.m==='1';S.alt=false;if(S.pos===6)S.alt=false;S.chord=null;render()};
+const pick=e=>{const p=e.target.closest('path');if(!p)return;S.pos=+p.dataset.i;S.minor=p.dataset.m==='1';S.alt=false;if(S.pos===6)S.alt=false;S.chord=null;S.note=null;render()};
 $('circle').addEventListener('click',pick);
 $('circle').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
-$('m-maj').onclick=()=>{S.minor=false;S.chord=null;render()};
-$('m-min').onclick=()=>{S.minor=true;S.chord=null;render()};
-[['nat','f-nat'],['har','f-har'],['mel','f-mel']].forEach(([f,id])=>$(id).onclick=()=>{S.form=f;S.chord=null;render()});
-$('enh').onclick=()=>{S.alt=!S.alt;S.chord=null;render()};
-$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;render()});
+$('m-maj').onclick=()=>{S.minor=false;S.chord=null;S.note=null;render()};
+$('m-min').onclick=()=>{S.minor=true;S.chord=null;S.note=null;render()};
+[['nat','f-nat'],['har','f-har'],['mel','f-mel']].forEach(([f,id])=>$(id).onclick=()=>{S.form=f;S.chord=null;S.note=null;render()});
+$('enh').onclick=()=>{S.alt=!S.alt;S.chord=null;S.note=null;render()};
+$('fscale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pc=+b.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;if(S.note!==null)pluck(48+pc);render()});
+$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;S.note=null;render()});
 $('l-name').onclick=()=>{S.lab='name';render()};
 $('l-deg').onclick=()=>{S.lab='deg';render()};
 $('pos').innerHTML='<option value="0">全部把位</option>'+Array.from({length:16},(_,i)=>`<option value="${i+1}">第 ${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'][i]} 把位（${i+1}–${i+4} 品）</option>`).join('');
