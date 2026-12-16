@@ -21,3 +21,11 @@ python3 tools/build.py
 - 样式：`src/assets/style.css`。
 
 纯静态页面，不需要服务器。
+
+## 声音采样出处
+
+`src/keys/samples/` 里的尼龙弦古典吉他采样来自 Freesound 上 quartertone 的
+[classicalguitar multisampled](https://freesound.org/people/quartertone/packs/11573/)，
+经 [nbrosowsky/tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)（`samples/guitar-nylon/`）整理，
+授权为 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
+原仓库里的 `D5.mp3` 实测音高是 D♯5，这里改名为 `Ds5.mp3`，内容未改动。

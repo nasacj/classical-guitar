@@ -93,6 +93,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px}
 .tips h3{font:700 17px/1.3 Manrope,"Noto Sans SC",sans-serif;margin:0 0 4px}
 .tips p{color:var(--mute);font-size:15px}
+.tips a{color:inherit}
 .ord{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ord span{font:700 15px/1 Manrope,system-ui,sans-serif;padding:7px 9px;border-radius:7px;background:var(--panel);border:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -168,6 +169,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
   <div><h3>升号顺序</h3><p>升号永远按这个顺序加：</p><div class="ord"><span>F♯</span><span>C♯</span><span>G♯</span><span>D♯</span><span>A♯</span><span>E♯</span><span>B♯</span></div><p style="margin-top:8px">最后一个升号再往上半音就是大调主音：只有 F♯、C♯ 两个升号 → C♯ 上半音是 D → D 大调。</p></div>
   <div><h3>降号顺序</h3><p>正好是升号顺序反过来：</p><div class="ord"><span>B♭</span><span>E♭</span><span>A♭</span><span>D♭</span><span>G♭</span><span>C♭</span><span>F♭</span></div><p style="margin-top:8px">倒数第二个降号就是大调主音：B♭ E♭ A♭ → 倒数第二个是 E♭ → E♭ 大调。一个降号的 F 大调要单独记。</p></div>
   <div><h3>关系小调</h3><p>大调主音往下数小三度（3 个半音）就是共用同一个调号的小调：C → a，G → e，F → d。判断是大调还是小调，看曲子开头和结尾落在哪个音、和弦上；小调里经常出现临时升高的第 7 级（和声小调）。</p></div>
+  <div><h3>声音</h3><p>播放用的是真实古典吉他的录音采样：Freesound 上 quartertone 的 <a href="https://freesound.org/people/quartertone/packs/11573/">classicalguitar multisampled</a>，经 <a href="https://github.com/nbrosowsky/tonejs-instruments">nbrosowsky/tonejs-instruments</a> 整理，授权为 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>。采样加载完成前，先用合成音代替。</p></div>
   <div><h3>古典吉他记谱</h3><p>吉他谱用高音谱号，实际音高比记谱低一个八度。上面五线谱写的就是吉他谱里你会看到的位置；指板上的音名不分八度。</p></div>
  </div>
 </section>
@@ -313,9 +315,23 @@ function chain(){
  air.connect(top).connect(dip).connect(lp);lp.connect(dry).connect(ac.destination);lp.connect(rv).connect(wet).connect(ac.destination);
  return air;
 }
+/* nylon-string samples: real classical guitar, CC BY 3.0 (credit at page bottom); synth above is the fallback while they load */
+const SAMP='B1 D2 E2 Fs2 Gs2 A2 B2 Cs3 D3 E3 Fs3 G3 A3 B3 Cs4 Ds4 E4 Fs4 Gs4 A4 B4 Cs5 Ds5 E5 Fs5 G5 Gs5 A5 As5'.split(' ');
+const smidi=n=>12*(+n.slice(-1)+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+(n.includes('s')?1:0);
+const sbuf={};let sload=null;
+function loadSamples(){
+ if(sload)return sload;
+ sload=Promise.all(SAMP.map(n=>fetch('samples/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{sbuf[smidi(n)]=b}).catch(()=>{})));
+ return sload;
+}
 function pluck(m){
  try{
-  ac=ac||new AC();if(ac.state==='suspended')ac.resume();bus=bus||chain();
+  ac=ac||new AC();if(ac.state==='suspended')ac.resume();loadSamples();
+  let k=null;for(const x in sbuf){if(k===null||Math.abs(x-m)<Math.abs(k-m))k=+x}
+  if(k!==null&&Math.abs(k-m)<=3){
+   const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=sbuf[k];src.playbackRate.value=2**((m-k)/12);src.connect(g).connect(ac.destination);src.start();return;
+  }
+  bus=bus||chain();
   const d=kpBuffer(m,ac.sampleRate),buf=ac.createBuffer(1,d.length,ac.sampleRate);buf.getChannelData(0).set(d);
   const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.7;src.buffer=buf;src.connect(g).connect(bus);src.start();
  }catch(e){}
@@ -391,6 +407,7 @@ $('pos').innerHTML='<option value="0">全部把位</option>'+Array.from({length:
 $('pos').onchange=e=>{S.hand=+e.target.value;render()};
 $('board').addEventListener('click',e=>{const d=e.target.closest('.dot');if(!d)return;pluck(+d.dataset.m);d.classList.add('play');setTimeout(()=>d.classList.remove('play'),180)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>drawStaff());
+try{ac=new AC();loadSamples()}catch(e){}
 render();
 }
 </script>
