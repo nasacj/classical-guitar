@@ -77,7 +77,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
 .cell.out{filter:brightness(.55)}
 .dot{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:0;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;font:800 14px/1 Manrope,system-ui,sans-serif;background:var(--spruce);color:var(--spruce-ink);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .dot.t{background:var(--red);color:#fff}
-.dot.dim{opacity:.28}
+.dot.dim{background:#5b4537;color:#b39f8e;box-shadow:none}
+.dot.t.dim{background:#6e3a2b;color:#d9a99a}
 .dot.ct{outline:3px solid #fff;outline-offset:-1px}
 .dot.play{transform:scale(1.15)}
 .fg{position:absolute;top:-8px;right:-9px;width:20px;height:20px;border-radius:50%;background:#fff;color:#2c1911;font:800 13px/20px Manrope,sans-serif;font-style:normal;box-shadow:0 0 0 2px #2c1911}
@@ -93,6 +94,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
 .vcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;min-height:0;height:auto;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}
 .vcard:hover{border-color:var(--red)}
+.vcard[aria-pressed=true]{border:2px solid var(--red);background:light-dark(#fff,#2a1f17)}
+.mx{position:relative;z-index:1;font:800 22px/1 Manrope,sans-serif;color:#f3ece4}
 .vcard svg{width:100%;max-width:150px;height:auto;display:block}
 .vcard span{font-size:14px;color:var(--mute)}
 #vchords{margin-top:12px}
@@ -200,7 +203,7 @@ const OPEN=[{n:1,pc:4,m:64},{n:2,pc:11,m:59},{n:3,pc:7,m:55},{n:4,pc:2,m:50},{n:
 const SW=[1.4,1.8,2.2,3,3.6,4.4],SC=['#e9e4da','#e9e4da','#e9e4da','#c9a56b','#c9a56b','#c9a56b'];
 const FRETS=19,MARK=[3,5,7,9,12,15,17,19];
 const ROM=['I','II','III','IV','V','VI','VII'];
-let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,note:null,hand:0,vc:0};
+let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,note:null,hand:0,vc:0,vk:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gk')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gk',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -357,6 +360,7 @@ function drawBoard(){
  const cols=['56px'];for(let f=1;f<=FRETS;f++)cols.push(`${(2**(-(f-1)/12)).toFixed(3)}fr`);
  const b=$('board');b.style.setProperty('--cols',cols.join(' '));
  const lo=S.hand===0?0:S.hand,hi=S.hand===0?FRETS:S.hand+3;
+ const VF=S.vk?S.vk.split(',').map(Number):null,VG=VF?fingering(VF):null;
  let h='';
  OPEN.forEach((o,si)=>{
   for(let f=0;f<=FRETS;f++){
@@ -365,20 +369,21 @@ function drawBoard(){
    let dot='';
    if(q){
     const lab=S.lab==='name'?nm(q.l,q.a):String(q.d);
-    const inCh=ch?ch.pcs.includes(pc):(S.note!==null&&pc===S.note);
-    const dimIt=(ch||S.note!==null)&&!inCh;
+    const inCh=VF?VF[si]===f:ch?ch.pcs.includes(pc):(S.note!==null&&pc===S.note);
+    const dimIt=(VF||ch||S.note!==null)&&!inCh;
     const cls=['dot',q.pc===t.pc?'t':'',dimIt?'dim':'',inCh?'ct':''].join(' ');
-    const fin=S.hand===0||out?null:(f===0?0:f-S.hand+1);
+    const fin=VF?(VF[si]===f&&VG?VG.fin[si]:null):(S.hand===0||out?null:(f===0?0:f-S.hand+1));
     const fg=fin===null?'':`<i class="fg${fin===0?' o':''}" aria-hidden="true">${fin}</i>`;
     dot=`<button class="${cls}" data-m="${o.m+f}" aria-label="${o.n} 弦 ${f} 品 ${nm(q.l,q.a)}${fin===null?'':(fin===0?'，空弦':'，'+fin+' 指')}">${lab}${fg}</button>`;
    }
+   if(VF&&f===0&&VF[si]<0)dot='<span class="mx" aria-label="不弹">×</span>';
    const sn=f===0?`<span class="sname">${o.n}</span>`:'';
    h+=`<div class="cell${f===0?' open':''}${out?' out':''}" style="--sw:${SW[si]}px;--sc:${SC[si]}">${sn}${dot}</div>`;
   }
  });
  for(let f=0;f<=FRETS;f++)h+=`<div class="fnum${MARK.includes(f)?' m':''}">${f}</div>`;
  b.innerHTML=h;
- $('fhint').textContent=S.hand===0?'选一个把位，音点右上角会显示左手指法编号。':`第 ${S.hand} 把位：食指管第 ${S.hand} 品，一指一品，小指管第 ${S.hand+3} 品${S.hand===1?'；空弦记 0':''}。偶尔需要食指向下或小指向上多伸一品，谱上会另外标出。`;
+ $('fhint').textContent=VF?'大指板上显示的是下面选中的和弦按法：数字是手指，× 不弹，0 空弦。再点一次按法图取消。':S.hand===0?'选一个把位，音点右上角会显示左手指法编号。':`第 ${S.hand} 把位：食指管第 ${S.hand} 品，一指一品，小指管第 ${S.hand+3} 品${S.hand===1?'；空弦记 0':''}。偶尔需要食指向下或小指向上多伸一品，谱上会另外标出。`;
  $('btitle').textContent=`${keyLabel(t,S.minor)}${S.minor?'（'+{nat:'自然',har:'和声',mel:'旋律'}[S.form]+'）':''} · 指板全部把位`;
 }
 
@@ -474,23 +479,23 @@ function drawVoicings(){
  $('vchords').innerHTML=cs.map((x,i)=>`<button type="button" data-v="${i}" class="${x.prim?'prim':''}" aria-pressed="${i===vc}"><b>${x.rom}</b><i>${x.name}</i></button>`).join('');
  VOICE=voicings(c.pcs,c.pcs[0]);
  $('vtitle').textContent=`和弦把位：${c.name}（${c.rom}）`;
- $('vgrid').innerHTML=VOICE.map((v,k)=>`<button type="button" class="vcard" data-k="${k}" aria-label="${c.name} 按法，${v.pos===0?'开放把位':'第 '+v.pos+' 品'}，从 6 弦到 1 弦：${v.fr.slice().reverse().map(f=>f<0?'不弹':f).join(' ')}">${diagram(v,c.pcs[0])}<span>${v.pos===0?'开放把位':'第 '+v.pos+' 品'}${v.fg.barre?' · 横按':''}</span></button>`).join('')||'<p class="sub">没有找到合适的按法。</p>';
+ $('vgrid').innerHTML=VOICE.map((v,k)=>`<button type="button" class="vcard" data-k="${k}" aria-pressed="${S.vk===v.fr.join(',')}" aria-label="${c.name} 按法，${v.pos===0?'开放把位':'第 '+v.pos+' 品'}，从 6 弦到 1 弦：${v.fr.slice().reverse().map(f=>f<0?'不弹':f).join(' ')}">${diagram(v,c.pcs[0])}<span>${v.pos===0?'开放把位':'第 '+v.pos+' 品'}${v.fg.barre?' · 横按':''}</span></button>`).join('')||'<p class="sub">没有找到合适的按法。</p>';
 }
 /* events */
-const pick=e=>{const p=e.target.closest('path');if(!p)return;S.pos=+p.dataset.i;S.minor=p.dataset.m==='1';S.alt=false;if(S.pos===6)S.alt=false;S.chord=null;S.note=null;render()};
+const pick=e=>{const p=e.target.closest('path');if(!p)return;S.pos=+p.dataset.i;S.minor=p.dataset.m==='1';S.alt=false;if(S.pos===6)S.alt=false;S.chord=null;S.note=null;S.vk=null;render()};
 $('circle').addEventListener('click',pick);
 $('circle').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
-$('m-maj').onclick=()=>{S.minor=false;S.chord=null;S.note=null;render()};
-$('m-min').onclick=()=>{S.minor=true;S.chord=null;S.note=null;render()};
-[['nat','f-nat'],['har','f-har'],['mel','f-mel']].forEach(([f,id])=>$(id).onclick=()=>{S.form=f;S.chord=null;S.note=null;render()});
-$('enh').onclick=()=>{S.alt=!S.alt;S.chord=null;S.note=null;render()};
-const staffPick=e=>{const g=e.target.closest('.sn');if(!g)return;const pc=+g.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;if(S.note!==null)pluck(+g.dataset.m);render()};
+$('m-maj').onclick=()=>{S.minor=false;S.chord=null;S.note=null;S.vk=null;render()};
+$('m-min').onclick=()=>{S.minor=true;S.chord=null;S.note=null;S.vk=null;render()};
+[['nat','f-nat'],['har','f-har'],['mel','f-mel']].forEach(([f,id])=>$(id).onclick=()=>{S.form=f;S.chord=null;S.note=null;S.vk=null;render()});
+$('enh').onclick=()=>{S.alt=!S.alt;S.chord=null;S.note=null;S.vk=null;render()};
+const staffPick=e=>{const g=e.target.closest('.sn');if(!g)return;const pc=+g.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;S.vk=null;if(S.note!==null)pluck(+g.dataset.m);render()};
 $('staff').addEventListener('click',staffPick);
 $('staff').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();staffPick(e)}});
-$('fscale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pc=+b.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;if(S.note!==null)pluck(48+pc);render()});
-$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;S.note=null;if(S.chord!==null)S.vc=i;render()});
-$('vchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.vc=+b.dataset.v;render()});
-$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.vcard');if(!b)return;const v=VOICE[+b.dataset.k];if(!v)return;let k=0;for(let i=5;i>=0;i--)if(v.fr[i]>=0){const m=OPEN[i].m+v.fr[i];setTimeout(()=>pluck(m),k*55);k++}});
+$('fscale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pc=+b.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;S.vk=null;if(S.note!==null)pluck(48+pc);render()});
+$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;S.note=null;S.vk=null;if(S.chord!==null)S.vc=i;render()});
+$('vchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.vc=+b.dataset.v;S.vk=null;render()});
+$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.vcard');if(!b)return;const v=VOICE[+b.dataset.k];if(!v)return;const key=v.fr.join(',');S.vk=S.vk===key?null:key;S.note=null;S.chord=null;render();if(!S.vk)return;let k=0;for(let i=5;i>=0;i--)if(v.fr[i]>=0){const m=OPEN[i].m+v.fr[i];setTimeout(()=>pluck(m),k*55);k++}});
 $('l-name').onclick=()=>{S.lab='name';render()};
 $('l-deg').onclick=()=>{S.lab='deg';render()};
 $('pos').innerHTML='<option value="0">全部把位</option>'+Array.from({length:16},(_,i)=>`<option value="${i+1}">第 ${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'][i]} 把位（${i+1}–${i+4} 品）</option>`).join('');
