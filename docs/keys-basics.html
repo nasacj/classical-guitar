@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>调号基础 · 古典吉他笔记</title>
+<meta name="description" content="调号是什么，怎么从调号认出大调和小调，以及古典吉他为什么偏爱某些调。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Noto+Music&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css?v=2c58ccd4">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">古典吉他笔记</a>
+</header>
+<div class="layout">
+<nav class="side" aria-label="目录">
+<details open><summary>目录</summary>
+<h2>开始</h2><ul>
+<li><a href="index.html">首页</a></li>
+<li><a href="log.html">学习记录</a></li>
+</ul>
+<h2>乐理</h2><ul>
+<li><a href="keys-basics.html" aria-current="page">调号基础</a></li>
+<li><a href="keys/">调号指板（互动工具）</a></li>
+</ul>
+</details>
+</nav>
+<script>if(matchMedia("(max-width:860px)").matches)document.querySelector(".side details").open=false</script>
+<main>
+<article>
+<h1>调号基础</h1>
+<p class="lead">五线谱开头、谱号后面那一组 <span class="music">♯</span> 或 <span class="music">♭</span> 就是调号。它告诉你两件事：这首曲子在什么调上，以及哪些音从头到尾都要升或降。</p>
+
+<a class="card" href="keys/"><b>边读边用：调号指板</b>本章讲到的每个调，都可以在工具里看到调号、音阶和它在指板上的全部位置。</a>
+
+<h2>调号管整首曲子</h2>
+<p>调号里写了哪个音，这首曲子里所有这个音名的音都要跟着变，不分八度。比如开头只有一个 <span class="music">♯</span>，写在 F 的位置上，那么整首曲子里每一个 F 都弹成 F<span class="music">♯</span>，除非某个音前面另外写了临时记号（<span class="music">♮ ♯ ♭</span>）。临时记号只管它所在的那一小节。</p>
+
+<h2>升号和降号的顺序是固定的</h2>
+<p>升号永远按这个顺序一个一个加上去：</p>
+<div class="chips"><span>F♯</span><span>C♯</span><span>G♯</span><span>D♯</span><span>A♯</span><span>E♯</span><span>B♯</span></div>
+<p>降号的顺序正好反过来：</p>
+<div class="chips"><span>B♭</span><span>E♭</span><span>A♭</span><span>D♭</span><span>G♭</span><span>C♭</span><span>F♭</span></div>
+<p>所以有两个升号，一定是 F<span class="music">♯</span> 和 C<span class="music">♯</span>；有三个降号，一定是 B<span class="music">♭</span>、E<span class="music">♭</span>、A<span class="music">♭</span>。不会出现「只有 G<span class="music">♯</span>」这样的调号。</p>
+
+<h2>从调号认出大调</h2>
+<ul>
+ <li><b>升号调：</b>最后一个升号再往上半音，就是大调主音。F<span class="music">♯</span> C<span class="music">♯</span> → C<span class="music">♯</span> 上半音是 D → D 大调。</li>
+ <li><b>降号调：</b>倒数第二个降号就是大调主音。B<span class="music">♭</span> E<span class="music">♭</span> A<span class="music">♭</span> → 倒数第二个是 E<span class="music">♭</span> → E<span class="music">♭</span> 大调。</li>
+ <li><b>例外要直接记：</b>没有升降号是 C 大调；只有一个 <span class="music">♭</span> 是 F 大调。</li>
+</ul>
+
+<h2>同一个调号，大调还是小调</h2>
+<p>每个调号都对应一个大调和一个小调，它们叫<b>关系大小调</b>。大调主音往下数小三度（3 个半音）就是关系小调的主音：C → a，G → e，F → d。</p>
+<p>谱面上的调号一样，要靠音乐本身来判断：</p>
+<ol>
+ <li>看结尾：最后一个低音和最后一个和弦落在哪个音上，通常就是主音。</li>
+ <li>看开头：开头几小节反复强调的和弦。</li>
+ <li>找临时升号：小调曲子里经常把第 7 级临时升高半音（和声小调）。比如 e 小调里频繁出现 D<span class="music">♯</span>，就是这个信号。</li>
+</ol>
+
+<h2>全部调号一览</h2>
+<div class="scroll"><table>
+<thead><tr><th>调号</th><th>大调</th><th>关系小调</th><th>在吉他上</th></tr></thead>
+<tbody>
+<tr><td>无</td><td class="music">C</td><td class="music">a</td><td>非常常用</td></tr>
+<tr><td class="music">1♯</td><td class="music">G</td><td class="music">e</td><td>非常常用；e 小调主音就是 6 弦和 1 弦空弦</td></tr>
+<tr><td class="music">2♯</td><td class="music">D</td><td class="music">b</td><td>常用；D 调常把 6 弦降到 D</td></tr>
+<tr><td class="music">3♯</td><td class="music">A</td><td class="music">f♯</td><td>常用；A 是 5 弦空弦</td></tr>
+<tr><td class="music">4♯</td><td class="music">E</td><td class="music">c♯</td><td>常用；E 是 6 弦和 1 弦空弦</td></tr>
+<tr><td class="music">5♯</td><td class="music">B</td><td class="music">g♯</td><td>较少</td></tr>
+<tr><td class="music">6♯</td><td class="music">F♯</td><td class="music">d♯</td><td>少见</td></tr>
+<tr><td class="music">7♯</td><td class="music">C♯</td><td class="music">a♯</td><td>极少</td></tr>
+<tr><td class="music">1♭</td><td class="music">F</td><td class="music">d</td><td>常用；d 小调可以把 6 弦降到 D</td></tr>
+<tr><td class="music">2♭</td><td class="music">B♭</td><td class="music">g</td><td>偶尔</td></tr>
+<tr><td class="music">3♭</td><td class="music">E♭</td><td class="music">c</td><td>偶尔，c 小调比 E♭ 大调多见</td></tr>
+<tr><td class="music">4♭</td><td class="music">A♭</td><td class="music">f</td><td>少见</td></tr>
+<tr><td class="music">5♭</td><td class="music">D♭</td><td class="music">b♭</td><td>极少</td></tr>
+<tr><td class="music">6♭</td><td class="music">G♭</td><td class="music">e♭</td><td>极少</td></tr>
+<tr><td class="music">7♭</td><td class="music">C♭</td><td class="music">a♭</td><td>极少</td></tr>
+</tbody></table></div>
+<p>「在吉他上」一栏是大致印象，不是统计结果。</p>
+
+<h2>为什么古典吉他偏爱升号调</h2>
+<p>吉他六根空弦是 E A D G B E。一个调的主音、属音如果正好是空弦，低音可以直接弹空弦，左手腾出来按旋律，空弦还会带来共鸣。所以：</p>
+<ul>
+ <li><b>E 大调和 e 小调</b>：低音主音就是 6 弦空弦，是古典吉他最常见的调。</li>
+ <li><b>A 大调和 a 小调</b>：主音是 5 弦空弦。</li>
+ <li><b>D 大调和 d 小调</b>：主音是 4 弦空弦，也常把 6 弦降到 D（Drop D）。</li>
+ <li><b>G 大调和 C 大调</b>：音阶里大量用到空弦，第一把位很顺手。</li>
+ <li><b>降号多的调</b>：几乎用不上空弦，要靠横按和高把位，所以吉他曲很少写在这些调上。</li>
+</ul>
+
+<h2>我的学习顺序</h2>
+<ol>
+ <li>C 大调和 a 小调：没有升降号，先把第一把位的音全部认熟。</li>
+ <li>沿五度圈每次加一个升号：G → D → A → E，同时练它们的关系小调 e、b、f<span class="music">♯</span>、c<span class="music">♯</span>。</li>
+ <li>降号调先学 F 大调和 d 小调，其余用到再学。</li>
+ <li>每个调练三样：第一把位的音阶；主、下属、属三个和弦（I、IV、V）；一首这个调的小曲子。</li>
+</ol>
+</article>
+<nav class="pager"><a class="prev" href="log.html"><small>上一篇</small>学习记录</a><a class="next" href="keys/"><small>下一篇</small>调号指板（互动工具）</a></nav>
+<footer>古典吉他笔记 · 一边学一边写的古典吉他学习笔记。</footer>
+</main>
+</div>
+</body>
+</html>
