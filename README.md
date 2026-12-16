@@ -5,6 +5,7 @@
 网址：https://nasacj.github.io/classical-guitar/
 
 - 调号指板（互动工具）：https://nasacj.github.io/classical-guitar/keys/
+- 尤克里里调号指板：https://nasacj.github.io/classical-guitar/ukulele-keys/
 
 ## 怎么改
 
@@ -29,3 +30,8 @@ python3 tools/build.py
 经 [nbrosowsky/tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)（`samples/guitar-nylon/`）整理，
 授权为 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
 原仓库里的 `D5.mp3` 实测音高是 D♯5，这里改名为 `Ds5.mp3`，内容未改动。
+
+`src/ukulele-keys/samples/` 里的尤克里里录音来自 Freesound 上 Sadiquecat 的
+[Ukulele](https://freesound.org/people/Sadiquecat/packs/40584/) 采样包（NT5 话筒那一组，每根弦 0–17 品），
+授权为 [CC0](https://creativecommons.org/publicdomain/zero/1.0/)。文件按「弦名+品位」命名，如 `G0.mp3`。
+其中 15–17 品的几个录音实测偏高 40–60 音分，页面播放时做了校正，文件本身未改动。

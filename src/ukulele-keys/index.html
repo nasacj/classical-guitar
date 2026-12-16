@@ -340,14 +340,16 @@ function loadSamples(){
  sload=Promise.all(jobs.map(([si,f,n])=>fetch('samples/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>ac.decodeAudioData(a,ok,no))).then(b=>{sbuf[si+'-'+f]=b}).catch(()=>{})));
  return sload;
 }
-function play(b,rate){const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=b;src.playbackRate.value=rate;src.connect(g).connect(ac.destination);src.start()}
+/* measured: these high-fret recordings are sharp (cents); playback pulls them back in tune */
+const TUNE={A16:43,A17:42,C16:48,C17:52,E15:52,E16:58,E17:63};
+function play(k,rate){const[a,f]=k.split('-'),c=TUNE[OPEN[+a].L+f]||0,src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=sbuf[k];src.playbackRate.value=rate*2**(-c/1200);src.connect(g).connect(ac.destination);src.start()}
 function pluck(m,si,f){
  try{
   ac=ac||new AC();if(ac.state==='suspended')ac.resume();loadSamples();
-  if(si!==undefined&&sbuf[si+'-'+f])return play(sbuf[si+'-'+f],1);
+  if(si!==undefined&&sbuf[si+'-'+f])return play(si+'-'+f,1);
   let best=null;
   for(const k in sbuf){const[a,b]=k.split('-').map(Number),d=OPEN[a].m+b-m;if(Math.abs(d)<=3&&(!best||Math.abs(d)<Math.abs(best.d)||(d===best.d&&b<best.f)))best={k,d,f:b}}
-  if(best)return play(sbuf[best.k],2**(-best.d/12));
+  if(best)return play(best.k,2**(-best.d/12));
   bus=bus||chain();
   const d=kpBuffer(m,ac.sampleRate),buf=ac.createBuffer(1,d.length,ac.sampleRate);buf.getChannelData(0).set(d);
   const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.7;src.buffer=buf;src.connect(g).connect(bus);src.start();
