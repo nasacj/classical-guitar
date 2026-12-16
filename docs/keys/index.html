@@ -90,6 +90,12 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:14px;color:#cdbfb2}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.vcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px 8px;min-height:0;height:auto;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}
+.vcard:hover{border-color:var(--red)}
+.vcard svg{width:100%;max-width:150px;height:auto;display:block}
+.vcard span{font-size:14px;color:var(--mute)}
+#vchords{margin-top:12px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px}
 .tips h3{font:700 17px/1.3 Manrope,"Noto Sans SC",sans-serif;margin:0 0 4px}
 .tips p{color:var(--mute);font-size:15px}
@@ -164,6 +170,15 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-o
  </div>
 </section>
 
+<section class="band" id="vsec">
+ <div class="wrap">
+  <h2 id="vtitle">和弦把位</h2>
+  <p class="sub">这个调的顺阶和弦在指板各个位置的原位按法（最低音是根音）。数字是左手手指，粗条是横按，× 不弹，○ 空弦，红点是根音。点按法图可以听扫弦。</p>
+  <div class="chords" id="vchords" role="group" aria-label="选择和弦"></div>
+  <div class="vgrid" id="vgrid"></div>
+ </div>
+</section>
+
 <section class="band">
  <div class="wrap tips">
   <div><h3>升号顺序</h3><p>升号永远按这个顺序加：</p><div class="ord"><span>F♯</span><span>C♯</span><span>G♯</span><span>D♯</span><span>A♯</span><span>E♯</span><span>B♯</span></div><p style="margin-top:8px">最后一个升号再往上半音就是大调主音：只有 F♯、C♯ 两个升号 → C♯ 上半音是 D → D 大调。</p></div>
@@ -185,7 +200,7 @@ const OPEN=[{n:1,pc:4,m:64},{n:2,pc:11,m:59},{n:3,pc:7,m:55},{n:4,pc:2,m:50},{n:
 const SW=[1.4,1.8,2.2,3,3.6,4.4],SC=['#e9e4da','#e9e4da','#e9e4da','#c9a56b','#c9a56b','#c9a56b'];
 const FRETS=19,MARK=[3,5,7,9,12,15,17,19];
 const ROM=['I','II','III','IV','V','VI','VII'];
-let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,note:null,hand:0};
+let S={pos:0,alt:false,minor:false,form:'nat',lab:'name',chord:null,note:null,hand:0,vc:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gk')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gk',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -385,9 +400,82 @@ function render(){
  $('fgtr').textContent=gtrNote();
  $('l-name').setAttribute('aria-pressed',S.lab==='name');$('l-deg').setAttribute('aria-pressed',S.lab==='deg');
  $('pos').value=String(S.hand);
- drawCircle();drawStaff();drawBoard();save();
+ drawCircle();drawStaff();drawBoard();drawVoicings();save();
 }
 
+/* chord shapes: root-position triad voicings, 4+ adjacent strings, playable with 4 fingers (index barre allowed) */
+function fingering(fr){
+ const fd=[];fr.forEach((f,i)=>{if(f>0)fd.push({i,f})});
+ const fin=fr.map(f=>f===0?0:null);
+ if(!fd.length)return{fin,barre:null,n:0};
+ const minF=Math.min(...fd.map(x=>x.f));
+ const order=a=>a.slice().sort((x,y)=>x.f-y.f||y.i-x.i);
+ const give=(list,start,strict)=>{let k=start;for(const x of order(list)){if(strict)k=Math.max(k,start+x.f-minF);if(k>4)return false;fin[x.i]=k;k++}return true};
+ if(fd.length<=4&&give(fd,1,true))return{fin,barre:null,n:fd.length};
+ const at=fd.filter(x=>x.f===minF),lo=Math.max(...at.map(x=>x.i)),hi=Math.min(...fr.map((f,i)=>f>=0?i:9));
+ for(let i=hi;i<=lo;i++)if(fr[i]>=0&&fr[i]<minF)return null;
+ if(at.length<2)return null;
+ for(const x of at)fin[x.i]=1;
+ const rest=fd.filter(x=>x.f>minF);
+ for(const x of rest)fin[x.i]=null;
+ if(!give(rest,2,false))return null;
+ return{fin,barre:{f:minF,from:lo,to:hi},n:rest.length+1};
+}
+function voicings(pcs,root){
+ const seen=new Map();
+ for(let p=0;p<=12;p++){
+  const lo=Math.max(1,p),hi=lo+3;
+  const opts=OPEN.map(o=>{const a=[-1];if(p<=3&&pcs.includes(o.pc))a.push(0);for(let f=lo;f<=hi;f++)if(pcs.includes((o.pc+f)%12))a.push(f);return a});
+  const cur=[];
+  const rec=i=>{
+   if(i===6){
+    const pl=cur.map((f,k)=>f>=0?k:-1).filter(k=>k>=0);
+    if(pl.length<4||pl[pl.length-1]-pl[0]+1!==pl.length)return;
+    let low=99,lowPc=-1;const got=new Set();
+    pl.forEach(k=>{const m=OPEN[k].m+cur[k];got.add(m%12);if(m<low){low=m;lowPc=m%12}});
+    if(lowPc!==root||pcs.some(x=>!got.has(x)))return;
+    const fd=cur.filter(f=>f>0);if(fd.length&&Math.max(...fd)-Math.min(...fd)>3)return;
+    const fg=fingering(cur);if(!fg)return;
+    const key=cur.join(',');if(seen.has(key))return;
+    const opens=cur.filter(f=>f===0).length,minF=fd.length?Math.min(...fd):0;
+    const score=pl.length*2-fg.n*.4+opens*.3-(fg.barre?.4:0);
+    seen.set(key,{fr:cur.slice(),fg,minF,pos:opens&&Math.max(0,...fd)<=4?0:minF,score});
+    return;
+   }
+   for(const f of opts[i]){cur[i]=f;rec(i+1)}
+  };
+  rec(0);
+ }
+ const best=new Map();
+ for(const v of seen.values()){const b=best.get(v.pos);if(!b||v.score>b.score)best.set(v.pos,v)}
+ return [...best.values()].sort((a,b)=>a.pos-b.pos);
+}
+function diagram(v,rootPc){
+ const g=18,L=24,T=30,fh=24,NF=5,x=i=>L+(5-i)*g;
+ const fd=v.fr.filter(f=>f>0),maxF=fd.length?Math.max(...fd):0,start=maxF<=5?1:v.minF;
+ let h=`<svg viewBox="0 0 138 196" aria-hidden="true">`;
+ for(let r=0;r<=NF;r++)h+=`<line x1="${x(5)}" x2="${x(0)}" y1="${T+r*fh}" y2="${T+r*fh}" stroke="currentColor" stroke-width="${r===0&&start===1?5:1.2}" opacity="${r===0&&start===1?1:.55}"></line>`;
+ for(let i=0;i<6;i++)h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+NF*fh}" stroke="currentColor" stroke-width="1.2" opacity=".7"></line>`;
+ if(start>1)h+=`<text x="${L-8}" y="${T+fh/2+5}" text-anchor="end" font-size="13" fill="currentColor" style="font-family:Manrope,sans-serif">${start}</text>`;
+ v.fr.forEach((f,i)=>{if(f<=0)h+=`<text x="${x(i)}" y="${T-9}" text-anchor="middle" font-size="14" fill="currentColor" style="font-family:Manrope,sans-serif">${f<0?'×':'○'}</text>`});
+ const b=v.fg.barre;
+ if(b){const y=T+(b.f-start+.5)*fh;h+=`<rect x="${x(b.from)-8}" y="${y-8}" width="${x(b.to)-x(b.from)+16}" height="16" rx="8" fill="currentColor"></rect><text x="${x(b.from)}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--bg)" style="font-family:Manrope,sans-serif">1</text>`}
+ v.fr.forEach((f,i)=>{
+  if(f<=0||(b&&f===b.f&&v.fg.fin[i]===1))return;
+  const y=T+(f-start+.5)*fh,rt=(OPEN[i].pc+f)%12===rootPc;
+  h+=`<circle cx="${x(i)}" cy="${y}" r="8.5" fill="${rt?'#d9381e':'currentColor'}"></circle><text x="${x(i)}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${rt?'#fff':'var(--bg)'}" style="font-family:Manrope,sans-serif">${v.fg.fin[i]}</text>`;
+ });
+ v.fr.forEach((f,i)=>{if(f>=0){const q=scale().find(z=>z.pc===(OPEN[i].pc+f)%12);if(q)h+=`<text x="${x(i)}" y="${T+NF*fh+20}" text-anchor="middle" font-size="13" fill="${(OPEN[i].pc+f)%12===rootPc?'#d9381e':'currentColor'}" style="font-family:Manrope,system-ui,sans-serif">${nm(q.l,q.a)}</text>`}});
+ return h+'</svg>';
+}
+let VOICE=[];
+function drawVoicings(){
+ const cs=chords(),vc=Math.min(S.vc||0,6),c=cs[vc];
+ $('vchords').innerHTML=cs.map((x,i)=>`<button type="button" data-v="${i}" class="${x.prim?'prim':''}" aria-pressed="${i===vc}"><b>${x.rom}</b><i>${x.name}</i></button>`).join('');
+ VOICE=voicings(c.pcs,c.pcs[0]);
+ $('vtitle').textContent=`和弦把位：${c.name}（${c.rom}）`;
+ $('vgrid').innerHTML=VOICE.map((v,k)=>`<button type="button" class="vcard" data-k="${k}" aria-label="${c.name} 按法，${v.pos===0?'开放把位':'第 '+v.pos+' 品'}，从 6 弦到 1 弦：${v.fr.slice().reverse().map(f=>f<0?'不弹':f).join(' ')}">${diagram(v,c.pcs[0])}<span>${v.pos===0?'开放把位':'第 '+v.pos+' 品'}${v.fg.barre?' · 横按':''}</span></button>`).join('')||'<p class="sub">没有找到合适的按法。</p>';
+}
 /* events */
 const pick=e=>{const p=e.target.closest('path');if(!p)return;S.pos=+p.dataset.i;S.minor=p.dataset.m==='1';S.alt=false;if(S.pos===6)S.alt=false;S.chord=null;S.note=null;render()};
 $('circle').addEventListener('click',pick);
@@ -400,7 +488,9 @@ const staffPick=e=>{const g=e.target.closest('.sn');if(!g)return;const pc=+g.dat
 $('staff').addEventListener('click',staffPick);
 $('staff').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();staffPick(e)}});
 $('fscale').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pc=+b.dataset.pc;S.note=S.note===pc?null:pc;S.chord=null;if(S.note!==null)pluck(48+pc);render()});
-$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;S.note=null;render()});
+$('fchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.c;S.chord=S.chord===i?null:i;S.note=null;if(S.chord!==null)S.vc=i;render()});
+$('vchords').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.vc=+b.dataset.v;render()});
+$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.vcard');if(!b)return;const v=VOICE[+b.dataset.k];if(!v)return;let k=0;for(let i=5;i>=0;i--)if(v.fr[i]>=0){const m=OPEN[i].m+v.fr[i];setTimeout(()=>pluck(m),k*55);k++}});
 $('l-name').onclick=()=>{S.lab='name';render()};
 $('l-deg').onclick=()=>{S.lab='deg';render()};
 $('pos').innerHTML='<option value="0">全部把位</option>'+Array.from({length:16},(_,i)=>`<option value="${i+1}">第 ${['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI'][i]} 把位（${i+1}–${i+4} 品）</option>`).join('');
